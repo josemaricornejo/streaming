@@ -10,64 +10,120 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    /* -- Prime Video inspired palette -- */
+    --background:         210 32% 9%;     /* #0f171e — Prime Deep Blue Black */
+    --foreground:         0 0% 100%;      /* #FFFFFF */
+    --card:               210 32% 12%;    /* #1a242f */
+    --card-foreground:    0 0% 100%;
+    --popover:            210 32% 12%;
+    --popover-foreground: 0 0% 100%;
+    --primary:            196 100% 45%;    /* #00a8e1 — Prime Blue */
+    --primary-foreground: 0 0% 100%;
+    --secondary:          210 32% 15%;
+    --secondary-foreground: 0 0% 90%;
+    --muted:              210 20% 20%;
+    --muted-foreground:   210 10% 60%;
+    --accent:             196 100% 45%;
+    --accent-foreground:  0 0% 100%;
+    --destructive:        0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border:             210 32% 18%;
+    --input:              210 32% 18%;
+    --ring:               196 100% 45%;
+    --radius:             0.25rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background:         210 32% 9%;
+    --foreground:         0 0% 100%;
+    /* ... rest consistent for dark-only app ... */
   }
 
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
+    /* Sin scroll horizontal */
+    overflow-x: hidden;
+  }
+
+  /* Scrollbar dark */
+  ::-webkit-scrollbar       { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0a0a0a; }
+  ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+  /* Focus ring coherente con la paleta */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Grano de película — ruido sintético */
+  .film-grain::before {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 128px 128px;
+    animation: grain 0.8s steps(1) infinite;
+  }
+
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); }
+    10%       { transform: translate(-1%, -1%); }
+    20%       { transform: translate(1%, 0%); }
+    30%       { transform: translate(-1%, 1%); }
+    40%       { transform: translate(0%, -1%); }
+    50%       { transform: translate(1%, 1%); }
+    60%       { transform: translate(-1%, 0%); }
+    70%       { transform: translate(1%, -1%); }
+    80%       { transform: translate(-1%, 1%); }
+    90%       { transform: translate(1%, 0%); }
+  }
+
+  /* Ratio de poster cinematográfico */
+  .aspect-poster { aspect-ratio: 2 / 3; }
+
+  .film-grain {
+    background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+    animation: grain 8s steps(10) infinite;
+    filter: brightness(1) contrast(150%);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  @keyframes grain {
+    0%, 100% { transform:translate(0, 0) }
+    10% { transform:translate(-5%, -10%) }
+    20% { transform:translate(-15%, 5%) }
+    30% { transform:translate(7%, -25%) }
+    40% { transform:translate(-5%, 25%) }
+    50% { transform:translate(-15%, 10%) }
+    60% { transform:translate(15%, 0%) }
+    70% { transform:translate(0%, 15%) }
+    80% { transform:translate(3%, 35%) }
+    90% { transform:translate(-10%, 10%) }
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Inercia / deslizamiento fluido en carruseles horizontales (iOS Safari) */
+  .scroll-touch {
+    -webkit-overflow-scrolling: touch;
   }
 }
