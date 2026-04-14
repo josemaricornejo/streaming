@@ -4,10 +4,10 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const CARD_WIDTH = 220
-/** Narrower effective width on small screens so ~3 vertical posters fit (<640px). */
-const CARD_WIDTH_MOBILE = 100
-const GAP = 16
+const CARD_WIDTH = 370
+/** Vertical posters on small screens (2:3) */
+const CARD_WIDTH_MOBILE = 110
+const GAP = 8
 /** Tres columnas en móvil: dos huecos de gap entre las tres tarjetas. */
 const THREE_COL_GAPS_PX = 2 * GAP
 
@@ -17,19 +17,22 @@ export const CAROUSEL_SCROLL_MODE_BREAKPOINT = 768
 export function computeItemsPerPage(containerWidth: number) {
   if (!containerWidth || containerWidth < 1) return 1
 
-  // Mobile: vertical posters need more columns; 220px/card would cap at 1–2 items.
+  // Mobile: vertical posters 2:3
   if (containerWidth < 640) {
     const dynamic = Math.max(
       1,
       Math.floor((containerWidth + GAP) / (CARD_WIDTH_MOBILE + GAP))
     )
-    return Math.min(dynamic, 3)
+    return Math.min(dynamic, 3) // Show 3 vertical items
   }
 
+  // Laptop/Desktop: We want 5 items almost always on large screens
+  if (containerWidth >= 1100) return 5
+  if (containerWidth >= 1536) return 6
+  
   const dynamic = Math.max(1, Math.floor((containerWidth + GAP) / (CARD_WIDTH + GAP)))
   if (containerWidth < 1024) return Math.min(dynamic, 3)
-  if (containerWidth < 1280) return Math.min(dynamic, 4)
-  return Math.min(dynamic, 5)
+  return Math.min(dynamic, 4)
 }
 
 function clampPage(page: number, totalPages: number) {
@@ -134,15 +137,15 @@ export function MovieCarousel({ children, rowKey }: MovieCarouselProps) {
         </button>
       )}
 
-      <div className="px-4 sm:px-6 lg:px-[calc((100vw-80rem)/2+1.5rem)] pb-4">
+      <div className="px-6 sm:px-12 pb-4">
         <div
           className={cn(
-            "flex w-full min-h-[1px] gap-4 transition-all duration-300 ease-out",
+            "flex w-full min-h-[1px] gap-2.5 transition-all duration-300 ease-out",
             useNativeScroll
               ? cn(
-                  "overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-hide scroll-touch",
-                  "snap-x snap-mandatory"
-                )
+                "overflow-x-auto overflow-y-hidden scroll-smooth scrollbar-hide scroll-touch",
+                "snap-x snap-mandatory"
+              )
               : "overflow-hidden",
             !useNativeScroll && animDirection === "next" && "animate-[slideinright_260ms_ease]",
             !useNativeScroll && animDirection === "prev" && "animate-[slideinleft_260ms_ease]"

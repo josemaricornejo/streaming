@@ -10,33 +10,32 @@
 
 @layer base {
   :root {
-    /* -- Prime Video inspired palette -- */
-    --background:         210 32% 9%;     /* #0f171e — Prime Deep Blue Black */
+    /* -- Cinematic palette: Pure Black & Bee Yellow -- */
+    --background:         0 0% 0%;        /* #000000 — Pure Black */
     --foreground:         0 0% 100%;      /* #FFFFFF */
-    --card:               210 32% 12%;    /* #1a242f */
+    --card:               0 0% 3%;        /* #080808 */
     --card-foreground:    0 0% 100%;
-    --popover:            210 32% 12%;
+    --popover:            0 0% 3%;
     --popover-foreground: 0 0% 100%;
-    --primary:            196 100% 45%;    /* #00a8e1 — Prime Blue */
-    --primary-foreground: 0 0% 100%;
-    --secondary:          210 32% 15%;
-    --secondary-foreground: 0 0% 90%;
-    --muted:              210 20% 20%;
-    --muted-foreground:   210 10% 60%;
-    --accent:             196 100% 45%;
-    --accent-foreground:  0 0% 100%;
+    --primary:            48 100% 50%;     /* #FFD700 — Vibrant Bee Yellow */
+    --primary-foreground: 0 0% 0%;        /* #000000 */
+    --secondary:          0 0% 10%;
+    --secondary-foreground: 0 0% 100%;
+    --muted:              0 0% 15%;
+    --muted-foreground:   0 0% 60%;
+    --accent:             48 100% 50%;
+    --accent-foreground:  0 0% 0%;
     --destructive:        0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border:             210 32% 18%;
-    --input:              210 32% 18%;
-    --ring:               196 100% 45%;
+    --border:             0 0% 12%;
+    --input:              0 0% 12%;
+    --ring:               48 100% 50%;
     --radius:             0.25rem;
   }
 
   .dark {
-    --background:         210 32% 9%;
+    --background:         0 0% 0%;
     --foreground:         0 0% 100%;
-    /* ... rest consistent for dark-only app ... */
   }
 
   * {

@@ -53,7 +53,7 @@ insert into public.ai_tools (name, slug, category, description, website_url, sor
   ('ElevenLabs',        'elevenlabs',        'audio',   'Síntesis de voz con IA ultrarealista, líder del mercado.',              'https://elevenlabs.io',                          20),
   ('Suno',              'suno',              'audio',   'Generación de música completa con letra e instrumentos.',               'https://suno.com',                               21),
   ('Udio',              'udio',              'audio',   'Generación de música de alta calidad estilo estudio.',                  'https://udio.com',                               22),
-  ('Meta AudioCraft',   'audioCraft',        'audio',   'Modelos open-source de generación de audio y música de Meta AI.',       'https://audiocraft.metademolab.com',             23),
+  ('Meta AudioCraft',   'audiocraft',        'audio',   'Modelos open-source de generación de audio y música de Meta AI.',       'https://audiocraft.metademolab.com',             23),
   -- Upscaling / mejora
   ('Magnific AI',       'magnific',          'upscale', 'Upscaler de imágenes con IA de máxima calidad del mercado.',            'https://magnific.ai',                            30),
   ('Topaz Video AI',    'topaz-video',       'upscale', 'Upscaling y restauración de vídeo profesional.',                        'https://topazlabs.com/topaz-video-ai',           31),

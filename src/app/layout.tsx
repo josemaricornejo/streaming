@@ -15,9 +15,16 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "AI Cinema App",
-  description: "Plataforma de cine generado con IA",
+  title: {
+    default: "AI Cinema — La sala de cine del futuro",
+    template: "%s | AI Cinema",
+  },
+  description: "La plataforma de referencia para el cine generado con inteligencia artificial. Descubre, valora y comparte cortometrajes y series del futuro.",
+  keywords: ["cine IA", "inteligencia artificial", "cortometrajes", "Sora", "Runway", "AI films"],
 };
+
+import { Header } from "@/components/layout/header";
+import { Toaster } from "sonner";
 
 export default function RootLayout({
   children,
@@ -25,9 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={cn(geistSans.variable, geistMono.variable)}>
-      <body className="font-sans antialiased">
+    <html lang="es" className={cn(geistSans.variable, geistMono.variable, "dark")}>
+      <body className="font-sans antialiased text-foreground bg-background">
+        <Header />
         {children}
+        <Toaster position="top-center" richColors theme="dark" />
       </body>
     </html>
   );

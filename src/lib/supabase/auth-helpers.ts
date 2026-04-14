@@ -122,7 +122,6 @@ export async function requireRole(role: UserRole) {
  */
 export async function setUserRole(targetUserId: string, newRole: UserRole) {
   const supabase = createServerClient()
-  // @ts-expect-error - Bypassing TS error from manually written Database types
   const { error } = await supabase.rpc('set_user_role', {
     target_user_id: targetUserId,
     new_role: newRole,
@@ -135,7 +134,6 @@ export async function setUserRole(targetUserId: string, newRole: UserRole) {
  */
 export async function promoteToAdmin(targetUserId: string) {
   const supabase = createServerClient()
-  // @ts-expect-error - Bypassing TS error from manually written Database types
   const { error } = await supabase.rpc('promote_to_admin', {
     target_user_id: targetUserId,
   })

@@ -1,10 +1,11 @@
 import { Metadata } from "next"
 import Link from "next/link"
 import Image from "next/image"
-import { Play, Plus, Info } from "lucide-react"
+import { Play, Plus, Info, ChevronRight } from "lucide-react"
 import { PosterCard } from "@/modules/catalog/components/poster-card"
 import { MovieCarousel } from "@/modules/catalog/components/movie-carousel"
-import { getTopRatedWorks, getLatestWorks, getFeaturedCategories } from "@/modules/catalog/queries"
+import { getTopRatedWorks, getFeaturedCategories, getWorksByCategory } from "@/modules/catalog/queries"
+import { createServerClient } from "@/lib/supabase/server"
 
 export const metadata: Metadata = {
   title: "Streaming Curado",
@@ -14,14 +15,33 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const [topWorks, latestWorks, categories] = await Promise.all([
-    getTopRatedWorks("all"),
-    getLatestWorks("all"),
-    getFeaturedCategories(8)
+  const supabase = createServerClient()
+  const [topWorks, categories, { data: { user } }] = await Promise.all([
+    getTopRatedWorks(10),
+    getFeaturedCategories(12),
+    supabase.auth.getUser()
   ])
+
+  // Obtener rol si hay usuario
+  const { data: profile } = user 
+    ? await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()
+    : { data: null }
+  
+  const isAdmin = profile?.role === "admin"
 
   // El primer video del Top será el destacado (Hero)
   const featuredWork = topWorks[0]
+
+  // Obtenemos videos para cada categoría en paralelo
+  const categoriesWithWorks = await Promise.all(
+    categories.map(async (cat) => {
+      const works = await getWorksByCategory(cat.slug, { sort: "top" })
+      return { ...cat, works: works.slice(0, 10) }
+    })
+  )
+
+  // Filtramos categorías que no tengan videos
+  const activeCategories = categoriesWithWorks.filter(c => c.works.length > 0)
 
   return (
     <main className="min-h-screen bg-background pb-20">
@@ -44,7 +64,7 @@ export default async function HomePage() {
           </div>
 
           {/* Contenido del Hero (Lado izquierdo) */}
-          <div className="relative h-full mx-auto max-w-7xl px-4 sm:px-6 flex flex-col justify-center gap-6 z-20">
+          <div className="relative h-full mx-auto max-w-full px-6 sm:px-12 lg:px-16 flex flex-col justify-center gap-6 z-20">
             <div className="max-w-xl space-y-4">
                {/* Titulo tipografía Prime */}
                <h1 className="text-4xl sm:text-7xl font-black text-white leading-tight tracking-tighter">
@@ -75,35 +95,47 @@ export default async function HomePage() {
       )}
 
       {/* ── Secciones de Contenido en Filas (Carruseles Horizontales) ───────────────── */}
-      <div className="space-y-12 mt-12 pb-20">
+      <div className="space-y-6 mt-12 pb-32">
         
-        {/* Fila: Top Videos */}
+        {/* Fila: Top Global (Siempre importante) */}
         <section className="w-full">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-4 flex items-end justify-between">
-            <h2 className="text-2xl font-black text-white tracking-tighter uppercase italic">Lo más valorado</h2>
-            <Link href="/top" className="text-xs font-bold text-primary hover:underline uppercase tracking-widest">Ver catálogo completo</Link>
+          <div className="mx-auto max-w-full px-6 sm:px-12 mb-2 flex items-center justify-between">
+            <h2 className="text-xl font-bold text-white tracking-tight">Las películas más populares de AI Cinema</h2>
+            <Link 
+              href="/top" 
+              className="group/link flex items-center gap-0.5 text-[11px] font-bold text-zinc-400 hover:text-white transition-colors uppercase tracking-widest"
+            >
+              Ver más <ChevronRight className="h-4 w-4 transition-transform group-hover/link:translate-x-0.5" />
+            </Link>
           </div>
           
           <MovieCarousel rowKey="top">
             {topWorks.map((work) => (
-              <PosterCard key={`top-${work.id}`} work={work} />
+              <PosterCard key={`top-${work.id}`} work={work} isAdmin={isAdmin} />
             ))}
           </MovieCarousel>
         </section>
 
-        {/* Fila: Recién añadidos */}
-        <section className="w-full">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 mb-4 flex items-end justify-between">
-            <h2 className="text-2xl font-black text-white tracking-tighter uppercase italic">Recién añadidos</h2>
-            <Link href="/latest" className="text-xs font-bold text-primary hover:underline uppercase tracking-widest">Ver todos</Link>
-          </div>
+        {/* Filas Dinámicas por Categoría */}
+        {activeCategories.map((cat) => (
+          <section key={cat.id} className="w-full">
+            <div className="mx-auto max-w-full px-6 sm:px-12 mb-2 flex items-center justify-between">
+              <h2 className="text-xl font-bold text-white tracking-tight">{cat.name} que pensamos que te gustarán</h2>
+              <Link
+                href={`/categories/${cat.slug}`}
+                className="group/link flex items-center gap-0.5 text-[11px] font-bold text-zinc-400 hover:text-white transition-colors uppercase tracking-widest"
+              >
+                Ver más <ChevronRight className="h-4 w-4 transition-transform group-hover/link:translate-x-0.5" />
+              </Link>
+            </div>
 
-          <MovieCarousel rowKey="latest">
-            {latestWorks.map((work) => (
-              <PosterCard key={`latest-${work.id}`} work={work} />
-            ))}
-          </MovieCarousel>
-        </section>
+            <MovieCarousel rowKey={cat.slug}>
+              {cat.works.map((work) => (
+                <PosterCard key={`${cat.slug}-${work.id}`} work={work} isAdmin={isAdmin} />
+              ))}
+            </MovieCarousel>
+          </section>
+        ))}
 
       </div>
 
@@ -124,4 +156,5 @@ export default async function HomePage() {
     </main>
   )
 }
+
 

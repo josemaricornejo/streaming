@@ -21,6 +21,10 @@ const PROTECTED_ROUTES = [
   '/profile',
   '/settings',
   '/watchlist',
+]
+
+/** Requerido rol 'creator' o superior (admin) */
+const CREATOR_ROUTES = [
   '/studio',
 ]
 
@@ -69,17 +73,19 @@ export async function middleware(request: NextRequest) {
   // Refrescar sesión (SIEMPRE — no mover ni eliminar este await)
   const { data: { user } } = await supabase.auth.getUser()
 
-  // ─── Rutas que solo admin puede ver ──────────────────────────────────────
+  // ─── Rutas restringidas por Rol (Creator o Admin) ──────────────────────
   const isAdminRoute = ADMIN_ROUTES.some(r => pathname.startsWith(r))
-  if (isAdminRoute) {
+  const isCreatorRoute = CREATOR_ROUTES.some(r => pathname.startsWith(r))
+
+  if (isAdminRoute || isCreatorRoute) {
     if (!user) {
-      // Sin sesión → login
       const url = request.nextUrl.clone()
       url.pathname = '/login'
       url.searchParams.set('redirect', pathname)
       return NextResponse.redirect(url)
     }
-    // Con sesión → verificar rol en BD
+
+    // Obtener rol (solo hacemos esta query a DB si están en ruta restringida)
     const { data: profile } = await supabase
       .from('profiles')
       .select('role')
@@ -87,7 +93,38 @@ export async function middleware(request: NextRequest) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .single() as any
 
-    if (profile?.role !== 'admin') {
+    const userRole = profile?.role || 'viewer' // Fallback seguro
+    const roleLevel = {
+      viewer: 1,
+      creator: 2,
+      admin: 3
+    }
+
+    // Ruta Admin: solo admins
+    if (isAdminRoute && userRole !== 'admin') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/403'
+      return NextResponse.redirect(url)
+    }
+
+    // Ruta Admin: verificar nivel AAL2 (2FA completado)
+    // Si el admin tiene TOTP configurado pero la sesión es solo AAL1 → redirigir a /auth/mfa
+    if (isAdminRoute && userRole === 'admin') {
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+      if (
+        aalData &&
+        aalData.nextLevel === 'aal2' &&
+        aalData.nextLevel !== aalData.currentLevel
+      ) {
+        const url = request.nextUrl.clone()
+        url.pathname = '/auth/mfa'
+        url.searchParams.set('next', pathname)
+        return NextResponse.redirect(url)
+      }
+    }
+
+    // Ruta Creator: creators o admins
+    if (isCreatorRoute && roleLevel[userRole as keyof typeof roleLevel] < roleLevel['creator']) {
       const url = request.nextUrl.clone()
       url.pathname = '/403'
       return NextResponse.redirect(url)

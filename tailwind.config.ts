@@ -6,6 +6,7 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/modules/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     container: {
@@ -16,6 +17,10 @@ const config: Config = {
       },
     },
     extend: {
+      aspectRatio: {
+        poster: "2 / 3",
+        video: "16 / 9",
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
